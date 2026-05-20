@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Finance Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0c0e14;
+    --surface: #13161f;
+    --surface2: #1a1d28;
+    --border: #252836;
+    --text: #e8e8ed;
+    --muted: #5a5d72;
+    --green: #00c896;
+    --green-dim: #00c89620;
+    --red: #ff4d6a;
+    --red-dim: #ff4d6a20;
+    --accent: #7b61ff;
+    --accent-dim: #7b61ff18;
+    --font-display: 'Syne', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-display);
+    min-height: 100vh;
+    padding: 40px 24px;
+  }
+
+  header {
+    max-width: 960px;
+    margin: 0 auto 40px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+
+  header h1 span {
+    color: var(--accent);
+  }
+
+  .month-badge {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 20px;
+  }
+
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .stat-card.income::before { background: var(--green); }
+  .stat-card.expense::before { background: var(--red); }
+  .stat-card.balance::before { background: var(--accent); }
+
+  .stat-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+
+  .stat-value {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -1px;
+  }
+
+  .stat-card.income .stat-value { color: var(--green); }
+  .stat-card.expense .stat-value { color: var(--red); }
+  .stat-card.balance .stat-value { color: var(--text); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+  }
+
+  .panel-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: var(--font-mono);
+    margin-bottom: 20px;
+  }
+
+  .field { margin-bottom: 14px; }
+
+  label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+  }
+
+  select option { background: var(--surface2); }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  textarea {
+    resize: none;
+    height: 72px;
+    font-size: 13px;
+  }
+
+  .submit-btn {
+    width: 100%;
+    padding: 12px;
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 4px;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .submit-btn:hover { opacity: 0.88; }
+  .submit-btn:active { transform: scale(0.98); }
+
+  .list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .filter-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .filter-btn {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .filter-btn.active, .filter-btn:hover {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .transaction-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .tx-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--surface2);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    transition: border-color 0.15s;
+    animation: fadeIn 0.25s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .tx-item:hover { border-color: var(--accent); }
+
+  .tx-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .tx-info { flex: 1; min-width: 0; }
+
+  .tx-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tx-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .tx-amount {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .tx-delete {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px;
+    border-radius: 6px;
+    transition: color 0.15s, background 0.15s;
+    line-height: 1;
+  }
+
+  .tx-delete:hover { color: var(--red); background: var(--red-dim); }
+
+  .empty {
+    text-align: center;
+    padding: 48px 0;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 13px;
+    font-family: var(--font-mono);
+    color: var(--text);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 999;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-color: var(--green); color: var(--green); }
+  .toast.error { border-color: var(--red); color: var(--red); }
+
+  @media (max-width: 720px) {
+    .grid { grid-template-columns: 1fr; }
+    .summary { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>finance<span>.</span>tracker</h1>
+  <span class="month-badge" id="month-badge"></span>
+</header>
+
+<main>
+  <div class="summary">
+    <div class="stat-card income">
+      <div class="stat-label">total income</div>
+      <div class="stat-value" id="total-income">$0.00</div>
+    </div>
+    <div class="stat-card expense">
+      <div class="stat-label">total expenses</div>
+      <div class="stat-value" id="total-expense">$0.00</div>
+    </div>
+    <div class="stat-card balance">
+      <div class="stat-label">balance</div>
+      <div class="stat-value" id="total-balance">$0.00</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-title">add transaction</div>
+      <div class="field">
+        <label>title</label>
+        <input type="text" id="f-title" placeholder="e.g. Grocery shopping" />
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>amount</label>
+          <input type="number" id="f-amount" placeholder="0.00" min="0" step="0.01" />
+        </div>
+        <div class="field">
+          <label>type</label>
+          <select id="f-type">
+            <option value="expense">expense</option>
+            <option value="income">income</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>category</label>
+        <input type="text" id="f-category" placeholder="e.g. food, salary, rent" />
+      </div>
+      <div class="field">
+        <label>note (optional)</label>
+        <textarea id="f-note" placeholder="Any extra detail..."></textarea>
+      </div>
+      <button class="submit-btn" onclick="addTransaction()">add transaction</button>
+    </div>
+
+    <div class="panel">
+      <div class="list-header">
+        <div class="panel-title" style="margin-bottom:0">transactions</div>
+        <div class="filter-row">
+          <button class="filter-btn active" onclick="setFilter('all', this)">all</button>
+          <button class="filter-btn" onclick="setFilter('income', this)">income</button>
+          <button class="filter-btn" onclick="setFilter('expense', this)">expense</button>
+        </div>
+      </div>
+      <div class="transaction-list" id="tx-list">
+        <div class="empty">no transactions yet</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://127.0.0.1:8000/transactions';
+let allTransactions = [];
+let currentFilter = 'all';
+
+function fmt(n) {
+  return '$' + Number(n).toFixed(2);
+}
+
+function fmtDate(iso) {
+  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.className = 'toast', 2800);
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderList();
+}
+
+function updateSummary() {
+  const income = allTransactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+  const expense = allTransactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+  document.getElementById('total-income').textContent = fmt(income);
+  document.getElementById('total-expense').textContent = fmt(expense);
+  document.getElementById('total-balance').textContent = fmt(income - expense);
+}
+
+function renderList() {
+  const list = document.getElementById('tx-list');
+  const filtered = currentFilter === 'all' ? allTransactions : allTransactions.filter(t => t.type === currentFilter);
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty">no transactions yet</div>';
+    return;
+  }
+  list.innerHTML = filtered.slice().reverse().map(t => `
+    <div class="tx-item">
+      <div class="tx-dot" style="background:${t.type === 'income' ? 'var(--green)' : 'var(--red)'}"></div>
+      <div class="tx-info">
+        <div class="tx-title">${t.title}</div>
+        <div class="tx-meta">${t.category} &bull; ${fmtDate(t.created_at)}</div>
+      </div>
+      <span class="tx-amount" style="color:${t.type === 'income' ? 'var(--green)' : 'var(--red)'}">
+        ${t.type === 'income' ? '+' : '-'}${fmt(t.amount)}
+      </span>
+      <button class="tx-delete" onclick="deleteTransaction(${t.id})" title="delete">&#x2715;</button>
+    </div>
+  `).join('');
+}
+
+async function loadTransactions() {
+  try {
+    const res = await fetch(API);
+    allTransactions = await res.json();
+    updateSummary();
+    renderList();
+  } catch {
+    showToast('cannot connect to API', 'error');
+  }
+}
+
+async function addTransaction() {
+  const title = document.getElementById('f-title').value.trim();
+  const amount = parseFloat(document.getElementById('f-amount').value);
+  const type = document.getElementById('f-type').value;
+  const category = document.getElementById('f-category').value.trim();
+  const note = document.getElementById('f-note').value.trim();
+
+  if (!title || !amount || !category) {
+    showToast('please fill in title, amount and category', 'error');
+    return;
+  }
+
+  try {
+    const res = await fetch(API + '/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, amount, type, category, note: note || null })
+    });
+    if (!res.ok) throw new Error();
+    document.getElementById('f-title').value = '';
+    document.getElementById('f-amount').value = '';
+    document.getElementById('f-category').value = '';
+    document.getElementById('f-note').value = '';
+    showToast('transaction added!');
+    loadTransactions();
+  } catch {
+    showToast('failed to add transaction', 'error');
+  }
+}
+
+async function deleteTransaction(id) {
+  try {
+    await fetch(`${API}/${id}`, { method: 'DELETE' });
+    showToast('transaction deleted');
+    loadTransactions();
+  } catch {
+    showToast('failed to delete', 'error');
+  }
+}
+
+const now = new Date();
+document.getElementById('month-badge').textContent = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+loadTransactions();
+</script>
+</body>
+</html>
